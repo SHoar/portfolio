@@ -6,7 +6,7 @@
 
 I wanted to stop staring at a spinner. The backstory is in the week-in-review post, so here is the design and the one failure that shaped it.
 
-The failure: I started this two weeks before my wedding and didn't touch it for six months. When I came back, every request returned a `402`. I opened the OpenAI dashboard, checked API key usage, and saw I was out of credits. I didn't want to pour money back into OpenAI without trying my local Ollama model first — huge sigh of discontent. A single request/response had nowhere useful to put that error. That is why this design has a saved run, a stream you can listen to, a poll if the stream lies, and a fallback when the whole job path is dead.
+The failure: I started this two weeks before my wedding and didn't touch it for six months. When I came back, every request returned a `402`. I opened the OpenAI dashboard, checked API key usage, and saw I was out of credits. I didn't want to pour money back into OpenAI without trying my local Ollama model first, so (huge sigh) I pointed it at Ollama. A single request/response had nowhere useful to put that error. That is why this design has a saved run, a stream you can listen to, a poll if the stream lies, and a fallback when the whole job path is dead.
 
 Here is the system that came out of that: a saved run on Rails, work on Sidekiq, thinking in the AI service, live progress over Redis → relay → ActionCable, a poll for when Cable lies, and OpenAI with Ollama as backup.
 
@@ -35,7 +35,7 @@ flowchart LR
 
 ## Why not "just call OpenAI"?
 
-I started there, and it's fine until it isn't. Multi-step answers (summarize context, retrieve docs, generate) outlast most reverse-proxy timeouts. WebSockets — long-lived two-way browser connections — drop behind ingress. And the model itself can say no, with a `429` or `402`, before anyone sees a token. A single request/response can't handle all of that, so I needed a run id and a durable status.
+I started there, and it's fine until it isn't. Multi-step answers (summarize context, retrieve docs, generate) outlast most reverse-proxy timeouts. WebSockets (long-lived two-way browser connections) drop behind ingress. And the model itself can say no, with a `429` or `402`, before anyone sees a token. A single request/response can't handle all of that, so I needed a run id and a durable status.
 
 - **Timeouts** pile up at nginx, Puma, and the browser.
 - **No partial progress** means users stare at a spinner through summarize + RAG + answer.
@@ -112,7 +112,7 @@ Cable is the fast path. The poll is there because frames go missing, especially 
 
 ## Step 4: Name the fallbacks
 
-If job creation fails, `AIQnAPage.jsx` tries SSE (server-sent events — a one-way HTTP stream) and then a plain synchronous call. If Cable reports a failure, the same fallback runs with the stored question, so nobody has to retype.
+If job creation fails, `AIQnAPage.jsx` tries SSE (server-sent events, a one-way HTTP stream) and then a plain synchronous call. If Cable reports a failure, the same fallback runs with the stored question, so nobody has to retype.
 
 | Tier | When | Mechanism |
 |------|------|-----------|
@@ -122,7 +122,7 @@ If job creation fails, `AIQnAPage.jsx` tries SSE (server-sent events — a one-w
 
 I wrote the ladder down in [`docs/ai-qa.md`](https://github.com/SHoar/Wedding-AI/blob/main/docs/ai-qa.md) so the fallbacks stay deliberate instead of leftover code.
 
-The happy path looks like this — create the run, do the work, push progress over Cable (relayed from Redis), and keep polling the snapshot:
+The happy path looks like this: create the run, do the work, push progress over Cable (relayed from Redis), and keep polling the snapshot:
 
 ```mermaid
 sequenceDiagram

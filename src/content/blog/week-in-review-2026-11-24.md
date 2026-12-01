@@ -12,7 +12,7 @@ That project is [Wedding-AI](https://github.com/SHoar/Wedding-AI). Last Sunday I
 
 **Merged:** Sunday night, 29 Nov 2026 · **17 commits** · [SHoar/Wedding-AI#33](https://github.com/SHoar/Wedding-AI/pull/33)
 
-The goal was to answer wedding questions asynchronously instead of making the user wait on a spinner. What landed:
+The goal was to answer wedding questions asynchronously instead of making the user wait on a spinner. What I did:
 
 - **A k3d stack** at `wedding.127.0.0.1.nip.io`. `k3d-up.sh` exits non-zero if a rollout stalls instead of reporting success.
 - **Async Q&A jobs.** Rails saves a run (`AiAskRun`), Sidekiq picks it up, and the Python AI service does the thinking.
@@ -45,13 +45,13 @@ flowchart LR
   AiService --> Ollama
 ```
 
-The short version of why that ladder exists: I started the app two weeks before the wedding and left it alone for six months. When I came back, every request failed with a `402`. I opened the OpenAI dashboard, checked API key usage, and saw I was out of credits. I didn't want to pour money back in without trying a local model first — huge sigh — so I pointed it at Ollama. `gemma4:26B` froze the MacBook Air under the k3d stack; I had to force-quit Docker, Cursor, and anything using more than about 500MB of RAM. It runs `gemma3:4b` now. Answers are weaker, and I still need to tune chunk size for the small model.
+The reason I decided on this architecture: I started the app two weeks before the wedding and left it alone for six months. When I came back, every request failed with a `402`. I opened the OpenAI dashboard, checked API key usage, and saw I was out of credits. I didn't want to pour money back in without trying a local model first, so (huge sigh) I pointed it at Ollama. `gemma4:26B` froze the MacBook Air under the k3d stack; I had to force-quit Docker, Cursor, and anything using more than about 500MB of RAM. It runs `gemma3:4b` now. Answers are weaker, and I still need to tune chunk size for the small model.
 
 ---
 
 ## RVNUG: nearly autonomous, and I'm proud of it
 
-This is the work I'm happiest about. Meetup data refreshes on [RVNUG.org](https://rvnug.org) land on their own (#600–#604) while I mostly review and merge. Dependabot opens its PRs; I don't babysit the pipeline. The backlog still has expansion features aimed at bringing member attraction back toward pre-COVID levels. Fingers crossed.
+This is the work I'm happiest about. Meetup data refreshes on [RVNUG.org](https://rvnug.org) are implemented in (#600–#604) while I mostly review and merge. Dependabot opens its PRs; I don't babysit the pipeline. The backlog still has expansion features aimed at bringing member attraction back toward pre-COVID levels. Fingers crossed.
 
 This week's changes on [project-oolong](https://github.com/RVNUG/project-oolong):
 
@@ -60,7 +60,7 @@ This week's changes on [project-oolong](https://github.com/RVNUG/project-oolong)
 
 ### Next up: a physical flyer generator
 
-I built about 90% of a **physical flyer generator** at our last Code & Coffee — a small local page builder in `project-oolong/flyer`, run with Vite. It pulls from the repo and our Meetup events, so a new flyer is a refresh and not a trip to a design app. What's left is adding images and printing to PDF/PNG. So far it has produced one PNG of the December Buffalo Wild Wings Social, which I dropped into our internal Discord. Pretty silent so far. Nothing has been printed yet, and the blocker is boring: I was traveling last weekend, I'm traveling this one, and the weekend after that is my first realistic shot at taping a few flyers up around Roanoke.
+I built about 90% of a **physical flyer generator** at our last Code & Coffee, a small local page builder in `project-oolong/flyer`, run with Vite. It pulls from the repo and our Meetup events, so a new flyer is a refresh and not a trip to a design app. What's left is adding images and printing to PDF/PNG. So far it has produced one PNG of the December Buffalo Wild Wings Social, which I dropped into our internal Discord. Pretty silent so far. Nothing has been printed yet, and the blocker is boring: I was traveling last weekend, I'm traveling this one, and the weekend after that is my first realistic shot at taping a few flyers up around Roanoke.
 
 There's one more reason I'm not rushing. The new year may bring some changes to the RVNUG site that I can't talk about yet. I'd rather print flyers once than reprint them. More on that soon.
 
