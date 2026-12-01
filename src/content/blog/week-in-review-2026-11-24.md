@@ -1,4 +1,6 @@
-# Week in review: I built a wedding app six months after my wedding
+# Week in review: a wedding app, an empty OpenAI balance and a physical flyer generator
+
+*This week: a 4,267-line PR for a wedding app, an OpenAI balance that ran dry, and a physical flyer generator that so far has produced only a PNG.*
 
 Quick backstory. I've been hearing a lot about "software factories" and "agentic factories," so I wanted to build one myself. I picked a local Kubernetes (k3d) agentic RAG system as the project. For the idea, I took a one-shot clone of Zola that didn't work out, and I turned that into a wedding planner. I've now been married six months, so the timing is perfect.
 
@@ -12,7 +14,7 @@ That project is [Wedding-AI](https://github.com/SHoar/Wedding-AI). Last Sunday I
 
 The goal was to answer wedding questions asynchronously instead of making the user wait on a spinner. What landed:
 
-- **A k3d stack** at `wedding.127.0.0.1.nip.io`. `k3d-up.sh` exits non-zero if a rollout stalls instead of reporting success.
+- **A k3d stack** at `wedding.127.0.0.1.nip.io` (nip.io is a wildcard DNS service that points names like that at localhost). `k3d-up.sh` exits non-zero if a rollout stalls instead of reporting success.
 - **Async Q&A jobs.** Rails saves a run (`AiAskRun`), Sidekiq picks it up, and the Python AI service does the thinking.
 - **Live progress** through Redis and ActionCable, with JWT auth scoped per wedding.
 - **A fallback ladder in the UI:** ActionCable plus polling, then SSE, then a plain synchronous call.
@@ -30,8 +32,14 @@ This is the work I'm happiest about. I'm running [RVNUG.org](https://rvnug.org) 
 
 This week's changes on [project-oolong](https://github.com/RVNUG/project-oolong):
 
-- **Dependabot goes daily ([#598](https://github.com/RVNUG/project-oolong/pull/598)).** On Tuesday I switched it from weekly to daily at 01:00 UTC. Monday batches were turning into "merge twenty PRs or drown." Seven small merges followed ([#605](https://github.com/RVNUG/project-oolong/pull/605)–[#611](https://github.com/RVNUG/project-oolong/pull/611)): `vite` 8.4.0, `vitest` 5.1.2, `react-router` 8.5.3, and a few more. Twenty PRs in one Monday batch was the problem, and daily runs fixed it.
+- **Dependabot goes daily ([#598](https://github.com/RVNUG/project-oolong/pull/598)).** On Tuesday I switched it from weekly to daily at 01:00 UTC. Monday batches were turning into "merge twenty PRs or drown." Seven small merges followed ([#605](https://github.com/RVNUG/project-oolong/pull/605)–[#611](https://github.com/RVNUG/project-oolong/pull/611)): `vite` 8.4.0, `vitest` 5.1.2, `react-router` 8.5.3, and a few more.
 - **Docs for the midnight question ([#599](https://github.com/RVNUG/project-oolong/pull/599)).** `FEATURE_COMMUNITY_SHOWCASE` is a workflow variable, and `GITHUB_TOKEN` comes from Actions, so neither is a secret you create. Three lines of docs now save a future contributor a lot of confusion. See [`docs/deployment/GITHUB_ACTIONS.md`](https://github.com/RVNUG/project-oolong/blob/master/docs/deployment/GITHUB_ACTIONS.md).
+
+### Next up: a physical flyer generator
+
+The next RVNUG feature is a **physical flyer generator**: a small local page builder in `project-oolong/flyer`, run with Vite. It pulls from the repo and our Meetup events, so a new flyer is a refresh and not a trip to a design app. So far it has produced one PNG, which went into our internal Discord. Nothing has been printed yet, and the blocker is boring: I was traveling last weekend, I'm traveling this one, and the weekend after that is my first realistic shot at taping a few flyers up around Roanoke.
+
+There's one more reason I'm not rushing. The new year may bring some changes to the RVNUG site that I can't talk about yet. I'd rather print flyers once than reprint them. More on that soon.
 
 ---
 
@@ -45,6 +53,6 @@ On my [vite-plugin-pwa fork](https://github.com/SHoar/vite-plugin-pwa) ([#3](htt
 
 The empty OpenAI balance was avoidable with a billing alert, so that's set up now. The bigger lesson from building a small "factory" at home is that agentic systems need the boring parts first: saved runs, scoped auth, a written dependency policy.
 
-Next up might be k3d from laptop to `*.nip.io`, tuning chunk size for the small local model, or a Dependabot triage guide. I'll see which one itches first.
+Next up might be k3d from laptop to `*.nip.io`, tuning chunk size for the small local model, or a Dependabot triage guide. And, once the new year's changes are public, the flyer generator. I'll see which one itches first.
 
 *— Sean, Roanoke VA*

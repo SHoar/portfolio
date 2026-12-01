@@ -13,9 +13,9 @@ export interface BlogPost {
 export const blogPosts: BlogPost[] = [
   {
     slug: 'week-in-review-2026-11-24',
-    title: 'Week in review: I built a wedding app six months after my wedding',
+    title: 'Week in review: a wedding app, an empty OpenAI balance and a physical flyer generator',
     summary:
-      'An agentic RAG experiment on k3d, a near-autonomous RVNUG.org, and one tidy CVE fix.',
+      'A k3d agentic RAG experiment, a near-autonomous RVNUG.org with a physical flyer generator on the way, and one tidy CVE fix.',
     publishedAt: '2026-11-30',
     tags: ['merges', 'wedding-ai', 'rvnug', 'supply-chain'],
     content: weekInReview,

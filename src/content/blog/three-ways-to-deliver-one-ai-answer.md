@@ -2,6 +2,8 @@
 
 > **Series:** a deep dive from [Week in review](/blog/week-in-review-2026-11-24) · source merge [Wedding-AI #33](https://github.com/SHoar/Wedding-AI/pull/33)
 
+*Short version: how to deliver LLM answers in Rails when requests time out, WebSockets drop and the provider says no.*
+
 I wanted to stop staring at a spinner. The backstory (a local k3d agentic RAG experiment) is in the week-in-review post, so here is just the design and the one failure that shaped it.
 
 The failure: I started this two weeks before my wedding and didn't touch it for six months. When I came back, the OpenAI balance had run dry and every request returned a `402`. A single request/response had nowhere to put that error, which is why the design below has a saved run, a stream, a poll and a fallback.
@@ -45,7 +47,7 @@ Quota errors and surprise exceptions mark the run `failed` with a message, so th
 
 ## Step 2: Keep the stream dumb
 
-The Python service publishes events to Redis, and a small relay process fans them into ActionCable. That way the AI service never has to know what a WebSocket is.
+The Python service publishes events to Redis, and a small relay process fans them into ActionCable (Rails' built-in WebSocket layer). That way the AI service never has to know what a WebSocket is.
 
 ```python
 # ai_service/app/progress.py
@@ -85,7 +87,7 @@ The WebSocket is the fast path and the poll is the safety net. If a Cable frame 
 
 ## Step 4: Name your fallbacks
 
-If job creation fails, `AIQnAPage.jsx` tries SSE and then a plain synchronous call. If Cable reports a failure, the same fallback runs with the stored question, so nobody has to retype.
+If job creation fails, `AIQnAPage.jsx` tries SSE (server-sent events, a one-way HTTP stream) and then a plain synchronous call. If Cable reports a failure, the same fallback runs with the stored question, so nobody has to retype.
 
 | Tier | When | Mechanism |
 |------|------|-----------|
@@ -131,5 +133,7 @@ Bonus: put a balance alert on the provider account. Mine sat empty for six month
 
 - [docs/ai-qa.md](https://github.com/SHoar/Wedding-AI/blob/main/docs/ai-qa.md): API flow and provider failover
 - [PR #33 diff](https://github.com/SHoar/Wedding-AI/pull/33): the full vertical slice
+
+*More from this week, including a physical flyer generator for RVNUG: [Week in review](/blog/week-in-review-2026-11-24).*
 
 *— Sean, Roanoke VA*
