@@ -12,15 +12,15 @@ That project is [Wedding-AI](https://github.com/SHoar/Wedding-AI). Last Sunday I
 
 The goal was to answer wedding questions asynchronously instead of making the user wait on a spinner. What landed:
 
-- **A k3d stack** at `wedding.127.0.0.1.nip.io`. `k3d-up.sh` fails loudly if a rollout stalls, because silent success is worse than an error.
+- **A k3d stack** at `wedding.127.0.0.1.nip.io`. `k3d-up.sh` exits non-zero if a rollout stalls instead of reporting success.
 - **Async Q&A jobs.** Rails saves a run (`AiAskRun`), Sidekiq picks it up, and the Python AI service does the thinking.
 - **Live progress** through Redis and ActionCable, with JWT auth scoped per wedding.
 - **A fallback ladder in the UI:** ActionCable plus polling, then SSE, then a plain synchronous call.
 - **Ollama as a backup LLM** when OpenAI returns a `402` or `429`.
 
-That last one was a surprise. I added it after my OpenAI account ran dry. I'd assumed I was on a $30 token reset schedule, and it turns out I wasn't. Nothing teaches resilience like your own wallet and a failing request. Now the app switches to a local Gemma model on its own, and I'm sleeping better.
+That last one was a surprise. I started the app two weeks before the wedding and didn't touch it afterward. When I came back, the OpenAI balance was empty and every call failed. The app now falls back to a local model on its own. `gemma4:26B` was too heavy for my MacBook Air M3, so it runs `gemma3:4b`, and I still need to tune chunk size for it.
 
-The pattern is what I call agent-safe. The model sits behind an HTTP boundary, every run is saved, and every fallback is deliberate. The full tour is in [the streaming post](/blog/three-tier-streaming-stack-rails-llm-jobs).
+The design rule: the model sits behind an HTTP boundary, every run is saved, and every fallback is named. The full tour is in [the streaming post](/blog/three-ways-to-deliver-one-ai-answer).
 
 ---
 
@@ -30,21 +30,21 @@ This is the work I'm happiest about. I'm running [RVNUG.org](https://rvnug.org) 
 
 This week's changes on [project-oolong](https://github.com/RVNUG/project-oolong):
 
-- **Dependabot goes daily ([#598](https://github.com/RVNUG/project-oolong/pull/598)).** On Tuesday I switched it from weekly to daily at 01:00 UTC. Monday batches were turning into "merge twenty PRs or drown." Seven small merges followed ([#605](https://github.com/RVNUG/project-oolong/pull/605)–[#611](https://github.com/RVNUG/project-oolong/pull/611)): `vite` 8.4.0, `vitest` 5.1.2, `react-router` 8.5.3, and a few more. Small and frequent beats big and scary.
+- **Dependabot goes daily ([#598](https://github.com/RVNUG/project-oolong/pull/598)).** On Tuesday I switched it from weekly to daily at 01:00 UTC. Monday batches were turning into "merge twenty PRs or drown." Seven small merges followed ([#605](https://github.com/RVNUG/project-oolong/pull/605)–[#611](https://github.com/RVNUG/project-oolong/pull/611)): `vite` 8.4.0, `vitest` 5.1.2, `react-router` 8.5.3, and a few more. Twenty PRs in one Monday batch was the problem, and daily runs fixed it.
 - **Docs for the midnight question ([#599](https://github.com/RVNUG/project-oolong/pull/599)).** `FEATURE_COMMUNITY_SHOWCASE` is a workflow variable, and `GITHUB_TOKEN` comes from Actions, so neither is a secret you create. Three lines of docs now save a future contributor a lot of confusion. See [`docs/deployment/GITHUB_ACTIONS.md`](https://github.com/RVNUG/project-oolong/blob/master/docs/deployment/GITHUB_ACTIONS.md).
 
 ---
 
 ## One CVE, four lines
 
-On my [vite-plugin-pwa fork](https://github.com/SHoar/vite-plugin-pwa) ([#3](https://github.com/SHoar/vite-plugin-pwa/pull/3)) I set a minimum version for `serialize-javascript` (7.1.3+, for CVE-2026-115897). A workspace override only protects me, but a floor in `package.json` protects anyone who uses the fork. Copilot's agent wrote the declaration, and I merged it after checking the lockfile.
+On my [vite-plugin-pwa fork](https://github.com/SHoar/vite-plugin-pwa) ([#3](https://github.com/SHoar/vite-plugin-pwa/pull/3)) I set a minimum version for `serialize-javascript` (7.1.3+, for CVE-2026-115897). A workspace override only protects me, but a floor in `package.json` protects anyone who uses the fork. Copilot's agent wrote the declaration, and I merged it after checking the lockfile. Caveat: the complete fix is waiting on more detail than a version bump, so for now this is a pin and my own repo carries a workaround.
 
 ---
 
-## Takeaways
+## What I'd do differently
 
-None of this was on a timesheet, and all of it will show up in my paid work: run records before streams, auth scoped to the resource, dependency policy written down, and CVE fixes at the package boundary. I'm also leaving this week convinced that building a small "factory" at home is the best way to learn what agentic systems need.
+The empty OpenAI balance was avoidable with a billing alert, so that's set up now. The bigger lesson from building a small "factory" at home is that agentic systems need the boring parts first: saved runs, scoped auth, a written dependency policy.
 
-Next up might be k3d from laptop to `*.nip.io`, Ollama-only-on-quota-errors, or a Dependabot triage guide that doesn't burn out the maintainer. I'll see which one itches first.
+Next up might be k3d from laptop to `*.nip.io`, tuning chunk size for the small local model, or a Dependabot triage guide. I'll see which one itches first.
 
 *— Sean, Roanoke VA*
