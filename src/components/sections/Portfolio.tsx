@@ -2,6 +2,9 @@ import React from 'react';
 import PortfolioCard from '../ui/PortfolioCard';
 import projects from '../../data/projects';
 
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faGithub, faCodepen } from '@fortawesome/free-brands-svg-icons'
+
 const Portfolio: React.FC = () => {
   return (
     <section id="portfolio" className="py-20 bg-white dark:bg-secondary-900 transition-colors duration-300">
@@ -51,9 +54,10 @@ const Portfolio: React.FC = () => {
                            transition-all duration-300"
                 aria-label="GitHub"
               >
-                <i className="fa-brands fa-github text-5xl text-secondary-700 dark:text-secondary-300 
-                             group-hover:text-primary-600 dark:group-hover:text-primary-400 
-                             transition-colors duration-300"></i>
+                <FontAwesomeIcon
+                  icon={faGithub}
+                  className="text-5xl text-secondary-700 dark:text-secondary-300 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-300"
+                />
                 <span className="text-sm font-semibold text-secondary-600 dark:text-secondary-400">
                   GitHub
                 </span>
@@ -67,9 +71,10 @@ const Portfolio: React.FC = () => {
                            transition-all duration-300"
                 aria-label="CodePen"
               >
-                <i className="fa-brands fa-codepen text-5xl text-secondary-700 dark:text-secondary-300 
-                             group-hover:text-primary-600 dark:group-hover:text-primary-400 
-                             transition-colors duration-300"></i>
+                <FontAwesomeIcon
+                  icon={faCodepen}
+                  className="text-5xl text-secondary-700 dark:text-secondary-300 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-300"
+                />
                 <span className="text-sm font-semibold text-secondary-600 dark:text-secondary-400">
                   CodePen
                 </span>
