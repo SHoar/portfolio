@@ -58,12 +58,10 @@ export default function MermaidDiagram({
 }: MermaidDiagramProps) {
   const reactId = useId().replace(/:/g, '');
   const containerRef = useRef<HTMLDivElement>(null);
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(isDarkMode);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setDark(isDarkMode());
-
     const observer = new MutationObserver(() => {
       setDark(isDarkMode());
     });
