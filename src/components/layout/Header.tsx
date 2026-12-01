@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Disclosure } from '@headlessui/react';
 import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
 import DarkModeToggle from '../ui/DarkModeToggle';
@@ -6,15 +7,16 @@ import DarkModeToggle from '../ui/DarkModeToggle';
 interface NavigationItem {
   name: string;
   href: string;
-  current: boolean;
+  spa?: boolean;
 }
 
 const navigation: NavigationItem[] = [
-  { name: 'About', href: '#about', current: false },
-  { name: 'Portfolio', href: '#portfolio', current: false },
-  { name: 'Side Projects', href: '#side-projects', current: false },
-  { name: 'Talks', href: '#talks', current: false },
-  { name: 'Contact', href: '#contact', current: false },
+  { name: 'About', href: '/#about' },
+  { name: 'Portfolio', href: '/#portfolio' },
+  { name: 'Side Projects', href: '/#side-projects' },
+  { name: 'Blog', href: '/blog', spa: true },
+  { name: 'Talks', href: '/#talks' },
+  { name: 'Contact', href: '/#contact' },
 ];
 
 function classNames(...classes: string[]) {
@@ -23,6 +25,7 @@ function classNames(...classes: string[]) {
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -69,28 +72,32 @@ export default function Header() {
               </div>
               <div className="flex flex-1 items-center justify-center sm:items-stretch sm:justify-start">
                 <div className="flex flex-shrink-0 items-center">
-                  <a 
-                    href="#page-top" 
+                  <Link
+                    to="/"
                     className="text-xl font-bold hover:opacity-80 transition-opacity duration-300"
                   >
                     <span className="text-gradient">Sean Hoar</span>
-                  </a>
+                  </Link>
                 </div>
               </div>
               <div className="hidden sm:ml-6 sm:flex sm:items-center sm:space-x-2">
                 <div className="flex space-x-1">
-                  {navigation.map((item) => (
-                    <a
-                      key={item.name}
-                      href={item.href}
-                      className="text-white hover:text-primary-400 px-4 py-2 text-sm font-semibold 
-                                 transition-all duration-300 rounded-lg
-                                 hover:bg-white/10 backdrop-blur-sm"
-                      aria-current={item.current ? 'page' : undefined}
-                    >
-                      {item.name}
-                    </a>
-                  ))}
+                  {navigation.map((item) => {
+                    const active =
+                      item.spa && (location.pathname === item.href || location.pathname.startsWith(`${item.href}/`));
+                    const className =
+                      'text-white hover:text-primary-400 px-4 py-2 text-sm font-semibold transition-all duration-300 rounded-lg hover:bg-white/10 backdrop-blur-sm' +
+                      (active ? ' bg-white/10 text-primary-300' : '');
+                    return item.spa ? (
+                      <Link key={item.name} to={item.href} className={className} aria-current={active ? 'page' : undefined}>
+                        {item.name}
+                      </Link>
+                    ) : (
+                      <a key={item.name} href={item.href} className={className}>
+                        {item.name}
+                      </a>
+                    );
+                  })}
                 </div>
                 <DarkModeToggle />
               </div>
@@ -99,17 +106,27 @@ export default function Header() {
 
           <Disclosure.Panel className="sm:hidden">
             <div className="space-y-1 px-2 pb-3 pt-2">
-              {navigation.map((item) => (
-                <Disclosure.Button
-                  key={item.name}
-                  as="a"
-                  href={item.href}
-                  className="text-white hover:bg-white/10 hover:text-primary-400 block rounded-lg px-3 py-2 text-base font-semibold transition-all duration-300"
-                  aria-current={item.current ? 'page' : undefined}
-                >
-                  {item.name}
-                </Disclosure.Button>
-              ))}
+              {navigation.map((item) =>
+                item.spa ? (
+                  <Disclosure.Button
+                    key={item.name}
+                    as={Link}
+                    to={item.href}
+                    className="text-white hover:bg-white/10 hover:text-primary-400 block rounded-lg px-3 py-2 text-base font-semibold transition-all duration-300"
+                  >
+                    {item.name}
+                  </Disclosure.Button>
+                ) : (
+                  <Disclosure.Button
+                    key={item.name}
+                    as="a"
+                    href={item.href}
+                    className="text-white hover:bg-white/10 hover:text-primary-400 block rounded-lg px-3 py-2 text-base font-semibold transition-all duration-300"
+                  >
+                    {item.name}
+                  </Disclosure.Button>
+                )
+              )}
               <div className="px-3 py-2">
                 <DarkModeToggle />
               </div>
