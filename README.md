@@ -134,6 +134,16 @@ The built files will be in the `dist` directory.
 
 The site is automatically deployed to GitHub Pages when changes are merged into the `main` branch.
 
+## Content Security Policy
+
+The production page is shipped with a CSP through `<meta http-equiv="Content-Security-Policy">` in `index.html` (and a matching redirect policy in `public/404.html`). This is also the GitHub Pages copy of the redirect page. The policy allows only the application and the known third-party hosts used for Google Analytics, Google Fonts, Font Awesome, the presentation iframe, and optional AdSense.
+
+- Inline scripts are allowlisted with SHA-256 hashes rather than `unsafe-inline`. After changing either inline script, regenerate its hash and update the CSP.
+- `VITE_ADS_ENABLED=true` with `VITE_ADSENSE_CLIENT` set enables AdSense; AdSense scripts and frames are allowlisted, and ad requests require the `script-src`, `img-src`, `connect-src`, and `frame-src` entries for Google ad hosts.
+- Google Analytics is loaded from `googletagmanager.com`; analytics network requests are limited to Google Analytics hosts.
+- Google Fonts and Font Awesome are loaded from `fonts.googleapis.com`/`fonts.gstatic.com` and `cdnjs.cloudflare.com`.
+- React's inline style attributes require `style-src 'unsafe-inline'`; scripts do not permit arbitrary inline JavaScript.
+
 ## CI/CD Workflow
 
 This project uses GitHub Actions for continuous integration and deployment:
