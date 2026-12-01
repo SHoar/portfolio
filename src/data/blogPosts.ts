@@ -1,5 +1,5 @@
 import weekInReview from '../content/blog/week-in-review-2026-11-24.md?raw';
-import threeTierStreaming from '../content/blog/three-tier-streaming-stack-rails-llm-jobs.md?raw';
+import threeWays from '../content/blog/three-ways-to-deliver-one-ai-answer.md?raw';
 
 export interface BlogPost {
   slug: string;
@@ -21,13 +21,13 @@ export const blogPosts: BlogPost[] = [
     content: weekInReview,
   },
   {
-    slug: 'three-tier-streaming-stack-rails-llm-jobs',
+    slug: 'three-ways-to-deliver-one-ai-answer',
     title: 'Why my wedding app has three ways to deliver one answer',
     summary:
-      'Persisted runs, ActionCable, polling, SSE, and a sync fallback: how Wedding-AI #33 streams agent answers without fragile request/response coupling.',
+      'Persisted runs, ActionCable plus polling, SSE, and a sync fallback: how Wedding-AI #33 delivers slow LLM answers, and what broke when the tokens ran out.',
     publishedAt: '2026-11-30',
     tags: ['rails', 'llm', 'actioncable', 'wedding-ai'],
-    content: threeTierStreaming,
+    content: threeWays,
   },
 ];
 

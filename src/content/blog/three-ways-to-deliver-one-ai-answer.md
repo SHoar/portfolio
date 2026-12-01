@@ -2,9 +2,9 @@
 
 > **Series:** a deep dive from [Week in review](/blog/week-in-review-2026-11-24) · source merge [Wedding-AI #33](https://github.com/SHoar/Wedding-AI/pull/33)
 
-I didn't set out to build three ways to deliver one answer. I set out to stop staring at a spinner. This all started as a software-factory experiment: a local k3d agentic RAG system built on a failed one-shot clone of Zola. I'm six months into marriage, so yes, I'm building wedding software after the wedding. The first thing to break was my OpenAI token balance. I thought I was on a $30 reset schedule, and I wasn't. That one embarrassing moment shaped half of this design.
+I wanted to stop staring at a spinner. The backstory (a local k3d agentic RAG experiment) is in the week-in-review post, so here is just the design and the one failure that shaped it.
 
-Here's how the pieces fit, and the order I'd build them in if I did it again.
+The failure: I started this two weeks before my wedding and didn't touch it for six months. When I came back, the OpenAI balance had run dry and every request returned a `402`. A single request/response had nowhere to put that error, which is why the design below has a saved run, a stream, a poll and a fallback.
 
 ## Why not "just call OpenAI"?
 
@@ -53,7 +53,7 @@ CHANNEL_PREFIX = "ai_ask_run:"
 r.publish(f"{CHANNEL_PREFIX}{run_id}", json.dumps(payload))
 ```
 
-`execute_run` in `ai_service/app/services/runs.py` emits a small state machine: `run.started`, `step.started`, `run.completed` with the final answer, or `run.failed` with an error. The relay (`deploy/k3d/base/backend-relay.yaml`) maps the Redis channel to an ActionCable stream, matching `docs/ai-qa.md`:
+`execute_run` in `ai_service/app/services/runs.py` emits a small state machine: `run.started`, `step.started`, `run.completed` with the final answer, or `run.failed` with an error. There is no token streaming; the UI sees step progress and then the whole answer. The relay (`deploy/k3d/base/backend-relay.yaml`) maps the Redis channel to an ActionCable stream, matching `docs/ai-qa.md`:
 
 | Layer | Channel name |
 |-------|----------------|
@@ -81,7 +81,7 @@ The React hook `useAskRunCable` listens on Cable and polls every 2 seconds anywa
 - `RUN_TIMEOUT_MS = 90_000`
 - `MAX_CONSECUTIVE_POLL_FAILURES = 5`
 
-I treat the WebSocket as the fast path and the poll as the safety net. If a Cable frame goes missing, the UI doesn't get stuck. The Cable URL comes from `VITE_ACTION_CABLE_URL` or is derived as `ws(s)://host/cable` with the JWT on the query string, which matters when ingress terminates TLS and nginx proxies `/cable` (`frontend/docker/default.conf.template`).
+The WebSocket is the fast path and the poll is the safety net. If a Cable frame goes missing, the UI doesn't get stuck. The Cable URL comes from `VITE_ACTION_CABLE_URL` or is derived as `ws(s)://host/cable` with the JWT on the query string, which matters when ingress terminates TLS and nginx proxies `/cable` (`frontend/docker/default.conf.template`).
 
 ## Step 4: Name your fallbacks
 
@@ -93,7 +93,7 @@ If job creation fails, `AIQnAPage.jsx` tries SSE and then a plain synchronous ca
 | 2 | Cable/job path failed | SSE streaming `/ask` |
 | 3 | Stream broken or simplest debug | Sync POST `/ask` |
 
-The fallbacks are written into [`docs/ai-qa.md`](https://github.com/SHoar/Wedding-AI/blob/main/docs/ai-qa.md) too. "We have SSE somewhere" isn't a degradation strategy. A named, documented fallback is.
+The fallbacks are also documented in [`docs/ai-qa.md`](https://github.com/SHoar/Wedding-AI/blob/main/docs/ai-qa.md), so they are deliberate rather than leftover code.
 
 ```text
 Browser                Rails API              Sidekiq           AI service
@@ -105,22 +105,16 @@ Browser                Rails API              Sidekiq           AI service
    |                       |                     |----------------->|
    |                       |                     |                  | Redis publish
    | WS /cable             |                     |                  |
-   |<----- token deltas ---| (relay fan-out)     |                  |
+   |<-- run/step events ---| (relay fan-out)     |                  |
    | GET ask_jobs (poll)   |                     |                  |
    |<----- snapshot -------|                     |                  |
 ```
 
-## What I left out on purpose
+## Ollama failover and what it cost
 
-- **No LLM with shell access.** The worker calls a bounded `/runs` API, nothing more.
-- **No single-protocol assumption.** Ingress and mobile networks break WebSockets more often than you'd think.
-- **No anonymous Cable.** No JWT means rejection at connection time.
+`run_with_chat_failover` in `ai_service/app/llm_provider.py` switches to a local Ollama model when OpenAI returns a `402` or `429`. On a MacBook Air M3, `gemma4:26B` was too memory-hungry to be usable, so I dropped to `gemma3:4b`. It works, but answers are weaker, and I still need to control retrieval chunk size more tightly because the small model chokes on large contexts. The failover is the reason the run model records errors instead of hiding them.
 
-Ollama failover (`run_with_chat_failover` in `ai_service/app/llm_provider.py`) is a separate concern. It protects the worker from quota death, and it exists because I ran out of tokens.
-
-## A confession
-
-About 35 minutes of this was me and Cursor trading commits on a Sunday afternoon. I added the Ollama fallback about six hours later, just before the merge. Testing behind k3d with `*.nip.io` caught problems that localhost would never have shown me, which is why I'd do it that way again.
+Two constraints I kept on purpose: the worker only calls a bounded `/runs` API (no shell access for the model), and Cable rejects connections without a JWT.
 
 ## Checklist for your next async AI feature
 
@@ -131,7 +125,7 @@ About 35 minutes of this was me and Cursor trading commits on a Sunday afternoon
 5. **Document and implement** at least one fallback path that does not require the user to resubmit.
 6. **Test behind your real ingress** (`/cable` proxy, timeouts).
 
-And one bonus: check your token balance before you build the system that depends on it.
+Bonus: put a balance alert on the provider account. Mine sat empty for six months.
 
 ## Further reading
 
