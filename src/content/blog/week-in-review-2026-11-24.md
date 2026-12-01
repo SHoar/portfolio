@@ -1,112 +1,50 @@
-# Week in review: what I merged (24 Nov–1 Dec 2026)
+# Week in review: I built a wedding app six months after my wedding
 
-This week split cleanly into two modes: **one enormous vertical slice** on a side project, and **a steady drumbeat of community-site hygiene** on [RVNUG/project-oolong](https://github.com/RVNUG/project-oolong). No single employer owned any of it—but the merges are real, and the git log is the receipt.
+Quick backstory. I've been hearing a lot about "software factories" and "agentic factories," so I wanted to build one myself. I picked a local Kubernetes (k3d) agentic RAG system as the project. For the idea, I took a one-shot clone of Zola that didn't work out, and I turned that into a wedding planner. I've now been married six months, so the timing is perfect.
 
----
-
-## At a glance
-
-| When | Repo | Merge | Size |
-|------|------|-------|------|
-| 24 Nov | [vite-plugin-pwa](https://github.com/SHoar/vite-plugin-pwa) | [#3](https://github.com/SHoar/vite-plugin-pwa/pull/3) serialize-javascript CVE fix | +4 / 2 files |
-| 24 Nov | [project-oolong](https://github.com/RVNUG/project-oolong) | [#598](https://github.com/RVNUG/project-oolong/pull/598) daily Dependabot | policy |
-| 24 Nov | [project-oolong](https://github.com/RVNUG/project-oolong) | [#599](https://github.com/RVNUG/project-oolong/pull/599) Actions docs | +3 / 1 file |
-| 27–30 Nov | [project-oolong](https://github.com/RVNUG/project-oolong) | [#603](https://github.com/RVNUG/project-oolong/pull/603)–[#611](https://github.com/RVNUG/project-oolong/pull/611) | 7 dependency PRs |
-| 30 Nov | [Wedding-AI](https://github.com/SHoar/Wedding-AI) | [#33](https://github.com/SHoar/Wedding-AI/pull/33) **Major agentic system upgrade** | **+4,267 / −220, 88 files** |
+That project is [Wedding-AI](https://github.com/SHoar/Wedding-AI). Last Sunday I merged a 4,267-line PR into it: 88 files, 17 commits. About 35 minutes of that was me and Cursor trading commits. The rest of the week was quieter, but I'm just as proud of it.
 
 ---
 
-## The big one: Wedding-AI PR #33
+## The big one: Wedding-AI #33
 
-**Merged:** 30 Nov 2026 · **17 commits** · [SHoar/Wedding-AI#33](https://github.com/SHoar/Wedding-AI/pull/33)
+**Merged:** Sunday night, 29 Nov 2026 · **17 commits** · [SHoar/Wedding-AI#33](https://github.com/SHoar/Wedding-AI/pull/33)
 
-I shipped the async agent Q&A path end to end in one branch—infra, auth, workers, streaming, UI fallbacks, docs, and LLM resilience—then merged it Sunday night.
+The goal was to answer wedding questions asynchronously instead of making the user wait on a spinner. What landed:
 
-**What landed, in plain language:**
+- **A k3d stack** at `wedding.127.0.0.1.nip.io`. `k3d-up.sh` fails loudly if a rollout stalls, because silent success is worse than an error.
+- **Async Q&A jobs.** Rails saves a run (`AiAskRun`), Sidekiq picks it up, and the Python AI service does the thinking.
+- **Live progress** through Redis and ActionCable, with JWT auth scoped per wedding.
+- **A fallback ladder in the UI:** ActionCable plus polling, then SSE, then a plain synchronous call.
+- **Ollama as a backup LLM** when OpenAI returns a `402` or `429`.
 
-- **k3d local stack** — namespace bootstrap, Postgres/Redis, ingress on `wedding.127.0.0.1.nip.io`, `k3d-up.sh` that fails if rollouts stall.
-- **Bounded async jobs** — `AiAskRun`, `POST …/ask_jobs`, Sidekiq worker calling the AI service `POST /runs`.
-- **Live progress** — Redis pub/sub from the Python service, a relay into ActionCable, JWT-scoped `AiAskRunChannel`.
-- **UI degradation ladder** — ActionCable + poll first; on failure, SSE streaming, then synchronous `/ask`.
-- **Ollama on quota errors** — OpenAI `402`/`429` triggers failover in `llm_provider.py`, not a separate product surface.
+That last one was a surprise. I added it after my OpenAI account ran dry. I'd assumed I was on a $30 token reset schedule, and it turns out I wasn't. Nothing teaches resilience like your own wallet and a failing request. Now the app switches to a local Gemma model on its own, and I'm sleeping better.
 
-That is the kind of work I usually describe as *agent-safe*: models stay behind HTTP boundaries, runs are persisted, streams are scoped, and fallbacks are explicit.
-
-If you want the implementation tour, I wrote a deeper post: [Three-tier streaming for long-running LLM jobs in Rails](/blog/three-tier-streaming-stack-rails-llm-jobs).
+The pattern is what I call agent-safe. The model sits behind an HTTP boundary, every run is saved, and every fallback is deliberate. The full tour is in [the streaming post](/blog/three-tier-streaming-stack-rails-llm-jobs).
 
 ---
 
-## Monday on RVNUG: policy + clarity
+## RVNUG: nearly autonomous, and I'm proud of it
 
-### [#598 — Schedule Dependabot npm updates daily](https://github.com/RVNUG/project-oolong/pull/598)
+This is the work I'm happiest about. I'm running [RVNUG.org](https://rvnug.org) in a state that's close to autonomous. Meetup data refreshes land on their own (#600–#604), Dependabot opens its PRs, and I mostly review and merge. The backlog has expansion features aimed at bringing member attraction back toward pre-COVID levels. Fingers crossed.
 
-Weekly Monday Dependabot was batching too many npm updates at once. I merged a schedule change: **daily at 01:00 UTC** for the root site and `meetup-proxy`, keeping existing open-PR limits. Fixes [#597](https://github.com/RVNUG/project-oolong/issues/597).
+This week's changes on [project-oolong](https://github.com/RVNUG/project-oolong):
 
-**Why it matters:** security velocity without turning Tuesday into “merge twenty patches or drown.”
-
-### [#599 — Clarify GitHub Actions feature flag and token configuration](https://github.com/RVNUG/project-oolong/pull/599)
-
-Docs-only, but the kind of docs that prevent Slack pings at midnight:
-
-- `FEATURE_COMMUNITY_SHOWCASE` is a **workflow variable / env value** (defaults to `false`), not something contributors should hunt for in the secrets UI.
-- `GITHUB_TOKEN` is **provided by Actions**—you do not manually mint it as a repo secret.
-
-Touchpoint: [`docs/deployment/GITHUB_ACTIONS.md`](https://github.com/RVNUG/project-oolong/blob/master/docs/deployment/GITHUB_ACTIONS.md).
+- **Dependabot goes daily ([#598](https://github.com/RVNUG/project-oolong/pull/598)).** On Tuesday I switched it from weekly to daily at 01:00 UTC. Monday batches were turning into "merge twenty PRs or drown." Seven small merges followed ([#605](https://github.com/RVNUG/project-oolong/pull/605)–[#611](https://github.com/RVNUG/project-oolong/pull/611)): `vite` 8.4.0, `vitest` 5.1.2, `react-router` 8.5.3, and a few more. Small and frequent beats big and scary.
+- **Docs for the midnight question ([#599](https://github.com/RVNUG/project-oolong/pull/599)).** `FEATURE_COMMUNITY_SHOWCASE` is a workflow variable, and `GITHUB_TOKEN` comes from Actions, so neither is a secret you create. Three lines of docs now save a future contributor a lot of confusion. See [`docs/deployment/GITHUB_ACTIONS.md`](https://github.com/RVNUG/project-oolong/blob/master/docs/deployment/GITHUB_ACTIONS.md).
 
 ---
 
-## The Dependabot treadmill (post-#598)
+## One CVE, four lines
 
-After daily scheduling kicked in, the week included **seven patch/minor merges** on project-oolong:
-
-| PR | Package bump |
-|----|----------------|
-| [#605](https://github.com/RVNUG/project-oolong/pull/605) | `@types/node` 26.6.6 → 26.6.11 |
-| [#606](https://github.com/RVNUG/project-oolong/pull/606) | `vite` 8.3.8 → 8.4.0 |
-| [#607](https://github.com/RVNUG/project-oolong/pull/607) | `@vitest/coverage-v8` 5.1.1 → 5.1.2 |
-| [#608](https://github.com/RVNUG/project-oolong/pull/608) | `react-helmet-async` 3.1.0 → 3.2.0 |
-| [#609](https://github.com/RVNUG/project-oolong/pull/609) | `react-router` 8.5.2 → 8.5.3 |
-| [#610](https://github.com/RVNUG/project-oolong/pull/610) | `vitest` 5.1.1 → 5.1.2 |
-| [#611](https://github.com/RVNUG/project-oolong/pull/611) | `@types/react` 19.3.0 → 19.3.3 |
-
-Automated meetup event data refreshes (#600–#604) also landed; those keep [rvnug.org](https://rvnug.org) current without manual copy-paste.
-
-** Maintainer note:** This is the new normal after #598—small, frequent merges beat a weekly avalanche.
+On my [vite-plugin-pwa fork](https://github.com/SHoar/vite-plugin-pwa) ([#3](https://github.com/SHoar/vite-plugin-pwa/pull/3)) I set a minimum version for `serialize-javascript` (7.1.3+, for CVE-2026-115897). A workspace override only protects me, but a floor in `package.json` protects anyone who uses the fork. Copilot's agent wrote the declaration, and I merged it after checking the lockfile.
 
 ---
 
-## Supply chain: vite-plugin-pwa fork
+## Takeaways
 
-### [#3 — require serialize-javascript 7.1.3+](https://github.com/SHoar/vite-plugin-pwa/pull/3)
+None of this was on a timesheet, and all of it will show up in my paid work: run records before streams, auth scoped to the resource, dependency policy written down, and CVE fixes at the package boundary. I'm also leaving this week convinced that building a small "factory" at home is the best way to learn what agentic systems need.
 
-**Merged:** 24 Nov · CVE-2026-115897 · +4 lines across `package.json` / lockfile
+Next up might be k3d from laptop to `*.nip.io`, Ollama-only-on-quota-errors, or a Dependabot triage guide that doesn't burn out the maintainer. I'll see which one itches first.
 
-On my fork of [vite-plugin-pwa](https://github.com/SHoar/vite-plugin-pwa), I declared a **minimum floor** on `serialize-javascript` so consumers inherit the fix—not just my workspace `pnpm.overrides`. Copilot SWE agent co-authored the declaration; I merged after lockfile validation.
-
-Tiny diff, correct layer: transitive deps need explicit floors when upstream lags.
-
----
-
-## What the week adds up to
-
-Three stories, one week:
-
-1. **Platform lab** — Wedding-AI became a credible async agent runtime on k3d (PR #33).
-2. **Community ops** — RVNUG got daily Dependabot, clearer CI docs, and a full patch sweep across the Vite/React toolchain.
-3. **Ecosystem citizenship** — one security-focused fork merge on a PWA toolchain I actually use.
-
-None of that showed up on a timesheet. All of it shows up in merge history—and in patterns I reuse on paid platform work: job records before streams, auth scoped to resources, dependency policy written down, CVE fixes at the package boundary.
-
----
-
-## What’s next (if I write more)
-
-From this week’s merges, natural follow-ups:
-
-- [k3d evening: laptop to `*.nip.io`](https://github.com/SHoar/Wedding-AI/pull/33) (deploy manifests + `/cable` proxy)
-- [Ollama only on quota errors](https://github.com/SHoar/Wedding-AI/commit/960039521c621e6755da546b9b11fd80acff44a2)
-- [Dependabot daily without maintainer burnout](https://github.com/RVNUG/project-oolong/pull/598) (triage rules)
-
----
-
-*Sean Hoar — Roanoke, VA. Platform / agent-safe systems.*
+*— Sean, Roanoke VA*
