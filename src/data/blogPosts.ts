@@ -15,7 +15,7 @@ export const blogPosts: BlogPost[] = [
     slug: 'week-in-review-2026-11-24',
     title: 'Week in review: I built a wedding app six months after my wedding',
     summary:
-      'An agentic RAG experiment on k3d, a near-autonomous RVNUG.org, and one tidy CVE fix.',
+      'A k3d agentic RAG experiment, an OpenAI account mystery, and an RVNUG site that mostly runs itself.',
     publishedAt: '2026-11-30',
     tags: ['merges', 'wedding-ai', 'rvnug', 'supply-chain'],
     content: weekInReview,
@@ -24,7 +24,7 @@ export const blogPosts: BlogPost[] = [
     slug: 'three-tier-streaming-stack-rails-llm-jobs',
     title: 'Why my wedding app has three ways to deliver one answer',
     summary:
-      'Persisted runs, ActionCable, polling, SSE, and a sync fallback: how Wedding-AI #33 streams agent answers without fragile request/response coupling.',
+      'Persisted runs, ActionCable, polling, SSE, and a sync fallback, and what happened when OpenAI ran out of credits.',
     publishedAt: '2026-11-30',
     tags: ['rails', 'llm', 'actioncable', 'wedding-ai'],
     content: threeTierStreaming,
