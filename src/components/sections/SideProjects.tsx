@@ -1,6 +1,8 @@
 import React from 'react';
 import sideProjects from '../../data/sideProjects';
 import SideProjectCard from '../ui/SideProjectCard';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCode, faPlusCircle, faEnvelope } from '@fortawesome/free-solid-svg-icons'
 
 const SideProjects: React.FC = () => {
   return (
@@ -32,7 +34,7 @@ const SideProjects: React.FC = () => {
           <div className="glass-card p-6 bg-primary-50/50 dark:bg-primary-900/10 border-l-4 border-primary-600 dark:border-primary-400">
             <div className="flex items-start gap-4">
               <div className="text-primary-600 dark:text-primary-400 text-3xl mt-1">
-                <i className="fa-solid fa-code"></i>
+                <FontAwesomeIcon icon={faCode} />
               </div>
               <div>
                 <h3 className="text-lg font-bold text-secondary-900 dark:text-white mb-2">
@@ -69,7 +71,7 @@ const SideProjects: React.FC = () => {
           <div className="glass-card overflow-hidden h-full flex flex-col justify-center items-center p-8 border-2 border-dashed border-secondary-300 dark:border-secondary-700 hover:border-primary-400 dark:hover:border-primary-600 transition-colors duration-300">
             <div className="text-center">
               <div className="text-6xl text-secondary-400 dark:text-secondary-600 mb-4">
-                <i className="fa-solid fa-plus-circle"></i>
+                <FontAwesomeIcon icon={faPlusCircle} />
               </div>
               <h3 className="text-xl font-bold text-secondary-900 dark:text-white mb-3">
                 More Coming Soon
@@ -95,7 +97,7 @@ const SideProjects: React.FC = () => {
               href="#contact" 
               className="btn btn-primary inline-flex items-center gap-2"
             >
-              <i className="fa-solid fa-envelope"></i>
+              <FontAwesomeIcon icon={faEnvelope} />
               <span>Get In Touch</span>
             </a>
           </div>
@@ -106,7 +108,6 @@ const SideProjects: React.FC = () => {
 };
 
 export default SideProjects;
-
 
 
 

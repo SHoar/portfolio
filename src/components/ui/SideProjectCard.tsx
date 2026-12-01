@@ -1,4 +1,7 @@
 import React from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faExternalLinkAlt } from '@fortawesome/free-solid-svg-icons'
+import { faGithub } from '@fortawesome/free-brands-svg-icons'
 
 interface SideProjectCardProps {
   title: string;
@@ -101,7 +104,7 @@ const SideProjectCard: React.FC<SideProjectCardProps> = ({
               rel="noopener noreferrer"
               className="flex-1 btn btn-primary text-sm py-2 flex items-center justify-center gap-2"
             >
-              <i className="fa-solid fa-external-link-alt"></i>
+              <FontAwesomeIcon icon={faExternalLinkAlt} />
               <span>View Live</span>
             </a>
           )}
@@ -112,7 +115,7 @@ const SideProjectCard: React.FC<SideProjectCardProps> = ({
               rel="noopener noreferrer"
               className="flex-1 btn btn-outline text-sm py-2 flex items-center justify-center gap-2"
             >
-              <i className="fa-brands fa-github"></i>
+              <FontAwesomeIcon icon={faGithub} />
               <span>View Code</span>
             </a>
           )}
@@ -128,7 +131,6 @@ const SideProjectCard: React.FC<SideProjectCardProps> = ({
 };
 
 export default SideProjectCard;
-
 
 
 

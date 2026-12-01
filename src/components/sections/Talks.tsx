@@ -1,4 +1,6 @@
 import React from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faExternalLinkAlt, faInfoCircle } from '@fortawesome/free-solid-svg-icons'
 
 const Talks: React.FC = () => {
   return (
@@ -44,12 +46,12 @@ const Talks: React.FC = () => {
                 rel="noopener noreferrer"
                 className="btn btn-primary inline-flex items-center space-x-2"
               >
-                <i className="fa-solid fa-external-link-alt"></i>
+                <FontAwesomeIcon icon={faExternalLinkAlt} />
                 <span>View Full Presentation</span>
               </a>
               <p className="text-sm text-secondary-600 dark:text-secondary-400">Or view the YouTube recorded talk <a href="https://www.youtube.com/watch?v=kC2fL2Co9pU" target="_blank" rel="noopener noreferrer" className="text-primary-600 dark:text-primary-400">here</a>.</p>
               <p className="text-sm text-secondary-600 dark:text-secondary-400">
-                <i className="fa-solid fa-info-circle mr-2"></i>
+                <FontAwesomeIcon icon={faInfoCircle} className="mr-2" />
                 Use arrow keys or click to navigate slides
               </p>
             </div>
@@ -68,5 +70,4 @@ const Talks: React.FC = () => {
 };
 
 export default Talks;
-
 

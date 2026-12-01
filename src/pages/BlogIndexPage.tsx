@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faArrowRight } from '@fortawesome/free-solid-svg-icons'
 import { blogPosts } from '../data/blogPosts';
 
 function formatDate(iso: string) {
@@ -59,7 +61,7 @@ export default function BlogIndexPage() {
                 </div>
                 <Link to={`/blog/${post.slug}`} className="inline-flex items-center gap-2 mt-6 btn btn-primary text-sm py-3 px-6">
                   Read post
-                  <i className="fa-solid fa-arrow-right text-sm" aria-hidden />
+                  <FontAwesomeIcon icon={faArrowRight} className="text-sm" aria-hidden />
                 </Link>
               </article>
             </li>

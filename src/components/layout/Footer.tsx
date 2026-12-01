@@ -1,3 +1,6 @@
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faLinkedin, faGithub, faCodepen, faFreeCodeCamp } from '@fortawesome/free-brands-svg-icons'
+
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   
@@ -26,7 +29,7 @@ const Footer = () => {
                          transition-all duration-300 group"
                 aria-label="LinkedIn"
               >
-                <i className="fa-brands fa-linkedin text-lg group-hover:scale-110 transition-transform"></i>
+                <FontAwesomeIcon icon={faLinkedin} className="text-lg group-hover:scale-110 transition-transform" />
               </a>
               <a 
                 href="https://github.com/SHoar" 
@@ -38,7 +41,7 @@ const Footer = () => {
                          transition-all duration-300 group"
                 aria-label="GitHub"
               >
-                <i className="fa-brands fa-github text-lg group-hover:scale-110 transition-transform"></i>
+                <FontAwesomeIcon icon={faGithub} className="text-lg group-hover:scale-110 transition-transform" />
               </a>
               <a 
                 href="https://codepen.io/seanhoar" 
@@ -50,7 +53,7 @@ const Footer = () => {
                          transition-all duration-300 group"
                 aria-label="CodePen"
               >
-                <i className="fa-brands fa-codepen text-lg group-hover:scale-110 transition-transform"></i>
+                <FontAwesomeIcon icon={faCodepen} className="text-lg group-hover:scale-110 transition-transform" />
               </a>
               {/* <a 
                 href="https://www.codeschool.com/users/SHoar" 
@@ -62,7 +65,6 @@ const Footer = () => {
                          transition-all duration-300 group"
                 aria-label="CodeSchool"
               >
-                <i className="fa-solid fa-code text-lg group-hover:scale-110 transition-transform"></i>
               </a> */}
               <a 
                 href="https://freecodecamp.com/SHoar" 
@@ -74,7 +76,7 @@ const Footer = () => {
                          transition-all duration-300 group"
                 aria-label="FreeCodeCamp"
               >
-                <i className="fa-brands fa-free-code-camp text-lg group-hover:scale-110 transition-transform"></i>
+                <FontAwesomeIcon icon={faFreeCodeCamp} className="text-lg group-hover:scale-110 transition-transform" />
               </a>
             </div>
           </div>

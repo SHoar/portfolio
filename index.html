@@ -2,13 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'sha256-v6XYvWtg/zK1+eoadwydLvzLJtprVtePf7B1nXEPh18=' 'sha256-LGuZtiTduMhnbWYPHeYhGWYT/AEl1yi82gWtx3fU46g=' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://*.googlesyndication.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https://placehold.co https://www.google-analytics.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://*.gstatic.com; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net; frame-src 'self' https://shoar.github.io https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://*.googlesyndication.com">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'sha256-v6XYvWtg/zK1+eoadwydLvzLJtprVtePf7B1nXEPh18=' 'sha256-LGuZtiTduMhnbWYPHeYhGWYT/AEl1yi82gWtx3fU46g=' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://*.googlesyndication.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://placehold.co https://www.google-analytics.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://*.gstatic.com; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net; frame-src 'self' https://shoar.github.io https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://*.googlesyndication.com">
     <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Sean Hoar - Fullstack and Frontend JavaScript Developer">
     <meta name="author" content="Sean Hoar">
     <title>Sean Hoar | Portfolio</title>
-    <!-- Font Awesome and Google Fonts are dynamically added in main.tsx -->
+    <!-- Inter and Font Awesome are bundled locally by Vite. -->
     <!-- SPA redirect script for GitHub Pages -->
     <script>
       // Single Page Apps for GitHub Pages
@@ -24,7 +24,8 @@
         }
       }(window.location))
     </script>
-    <!-- Google tag (gtag.js) -->
+    <!-- Accepted third-party risk: Google Tag Manager/Analytics cannot practically use SRI
+         because Google serves dynamic, rotating script content. CSP access is allowlisted. -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-9XG7RM9CEV"></script>
     <script>
       window.dataLayer = window.dataLayer || [];

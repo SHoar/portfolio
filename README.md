@@ -140,8 +140,9 @@ The production page is shipped with a CSP through `<meta http-equiv="Content-Sec
 
 - Inline scripts are allowlisted with SHA-256 hashes rather than `unsafe-inline`. After changing either inline script, regenerate its hash and update the CSP.
 - `VITE_ADS_ENABLED=true` with `VITE_ADSENSE_CLIENT` set enables AdSense; AdSense scripts and frames are allowlisted, and ad requests require the `script-src`, `img-src`, `connect-src`, and `frame-src` entries for Google ad hosts.
-- Google Analytics is loaded from `googletagmanager.com`; analytics network requests are limited to Google Analytics hosts.
-- Google Fonts and Font Awesome are loaded from `fonts.googleapis.com`/`fonts.gstatic.com` and `cdnjs.cloudflare.com`.
+- Google Analytics is loaded from `googletagmanager.com`; this dynamic third-party script is an explicitly accepted risk because Google Analytics scripts cannot practically use SRI. Analytics network requests are limited to Google Analytics hosts.
+- AdSense, when enabled, is an explicitly accepted risk because Google serves dynamic script content without a stable SRI hash. Its script and ad hosts are allowlisted only for the optional ads feature.
+- Inter and Font Awesome are bundled locally through npm/Vite; no Google Fonts or cdnjs stylesheet is loaded at runtime.
 - React's inline style attributes require `style-src 'unsafe-inline'`; scripts do not permit arbitrary inline JavaScript.
 
 ## CI/CD Workflow
