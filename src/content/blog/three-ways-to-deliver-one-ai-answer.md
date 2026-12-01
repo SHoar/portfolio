@@ -8,6 +8,31 @@ I wanted to stop staring at a spinner. The backstory is in the week-in-review po
 
 The failure: I started this two weeks before my wedding and didn't touch it for six months. When I came back, every request returned a `402`. I opened the OpenAI dashboard, checked API key usage, and saw I was out of credits. I didn't want to pour money back into OpenAI without trying my local Ollama model first — huge sigh of discontent. A single request/response had nowhere useful to put that error. That is why this design has a saved run, a stream you can listen to, a poll if the stream lies, and a fallback when the whole job path is dead.
 
+Here is the system that came out of that: a saved run on Rails, work on Sidekiq, thinking in the AI service, live progress over Redis → relay → ActionCable, a poll for when Cable lies, and OpenAI with Ollama as backup.
+
+```mermaid
+flowchart LR
+  Browser[Browser]
+  RailsAPI["Rails API"]
+  Sidekiq[Sidekiq]
+  AiService["AI service"]
+  Redis[Redis]
+  Relay[Relay]
+  ActionCable[ActionCable]
+  OpenAI[OpenAI]
+  Ollama[Ollama]
+  Browser -->|"POST ask_jobs"| RailsAPI
+  RailsAPI --> Sidekiq
+  Sidekiq --> AiService
+  AiService --> Redis
+  Redis --> Relay
+  Relay --> ActionCable
+  ActionCable -->|"run / step events"| Browser
+  Browser -->|poll| RailsAPI
+  AiService --> OpenAI
+  AiService --> Ollama
+```
+
 ## Why not "just call OpenAI"?
 
 I started there, and it's fine until it isn't. Multi-step answers (summarize context, retrieve docs, generate) outlast most reverse-proxy timeouts. WebSockets — long-lived two-way browser connections — drop behind ingress. And the model itself can say no, with a `429` or `402`, before anyone sees a token. A single request/response can't handle all of that, so I needed a run id and a durable status.
@@ -97,19 +122,24 @@ If job creation fails, `AIQnAPage.jsx` tries SSE (server-sent events — a one-w
 
 I wrote the ladder down in [`docs/ai-qa.md`](https://github.com/SHoar/Wedding-AI/blob/main/docs/ai-qa.md) so the fallbacks stay deliberate instead of leftover code.
 
-```text
-Browser                Rails API              Sidekiq           AI service
-   | POST ask_jobs          |                     |                  |
-   |---------------------->| enqueue job         |                  |
-   |<------ 202 run_id -----|                     |                  |
-   |                       | perform             |                  |
-   |                       |-------------------->| POST /runs       |
-   |                       |                     |----------------->|
-   |                       |                     |                  | Redis publish
-   | WS /cable             |                     |                  |
-   |<-- run/step events ---| (relay fan-out)     |                  |
-   | GET ask_jobs (poll)   |                     |                  |
-   |<----- snapshot -------|                     |                  |
+The happy path looks like this — create the run, do the work, push progress over Cable (relayed from Redis), and keep polling the snapshot:
+
+```mermaid
+sequenceDiagram
+  participant Browser
+  participant RailsAPI as Rails API
+  participant Sidekiq
+  participant AiService as AI service
+
+  Browser->>RailsAPI: POST ask_jobs
+  Note over RailsAPI: enqueue job
+  RailsAPI-->>Browser: 202 run_id
+  RailsAPI->>Sidekiq: perform
+  Sidekiq->>AiService: POST /runs
+  Note over AiService: Redis publish
+  AiService-->>Browser: run/step events via Cable relay
+  Browser->>RailsAPI: GET ask_jobs poll
+  RailsAPI-->>Browser: snapshot
 ```
 
 ## Ollama failover and what it cost

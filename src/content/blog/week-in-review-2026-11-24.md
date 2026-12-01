@@ -20,7 +20,32 @@ The goal was to answer wedding questions asynchronously instead of making the us
 - **A fallback ladder in the UI:** ActionCable plus polling, then SSE, then a plain synchronous call.
 - **Ollama as a backup** when OpenAI returns a `402` or `429`.
 
-How the stream, poll, and fallbacks fit together is in [the streaming post](/blog/three-ways-to-deliver-one-ai-answer). The short version of why they exist: I started the app two weeks before the wedding and left it alone for six months. When I came back, every request failed with a `402`. I opened the OpenAI dashboard, checked API key usage, and saw I was out of credits. I didn't want to pour money back in without trying a local model first — huge sigh — so I pointed it at Ollama. `gemma4:26B` froze the MacBook Air under the k3d stack; I had to force-quit Docker, Cursor, and anything using more than about 500MB of RAM. It runs `gemma3:4b` now. Answers are weaker, and I still need to tune chunk size for the small model.
+Here is the shape of that update in one picture: the browser creates a saved run on Rails, Sidekiq hands it to the AI service, progress comes back over Redis → relay → ActionCable, and the UI still polls so a dropped WebSocket does not strand anyone. If OpenAI says no, the same worker can fall over to Ollama. The walkthrough lives in [the streaming post](/blog/three-ways-to-deliver-one-ai-answer).
+
+```mermaid
+flowchart LR
+  Browser[Browser]
+  RailsAPI["Rails API"]
+  Sidekiq[Sidekiq]
+  AiService["AI service"]
+  Redis[Redis]
+  Relay[Relay]
+  ActionCable[ActionCable]
+  OpenAI[OpenAI]
+  Ollama[Ollama]
+  Browser -->|"POST ask_jobs"| RailsAPI
+  RailsAPI --> Sidekiq
+  Sidekiq --> AiService
+  AiService --> Redis
+  Redis --> Relay
+  Relay --> ActionCable
+  ActionCable -->|"run / step events"| Browser
+  Browser -->|poll| RailsAPI
+  AiService --> OpenAI
+  AiService --> Ollama
+```
+
+The short version of why that ladder exists: I started the app two weeks before the wedding and left it alone for six months. When I came back, every request failed with a `402`. I opened the OpenAI dashboard, checked API key usage, and saw I was out of credits. I didn't want to pour money back in without trying a local model first — huge sigh — so I pointed it at Ollama. `gemma4:26B` froze the MacBook Air under the k3d stack; I had to force-quit Docker, Cursor, and anything using more than about 500MB of RAM. It runs `gemma3:4b` now. Answers are weaker, and I still need to tune chunk size for the small model.
 
 ---
 
