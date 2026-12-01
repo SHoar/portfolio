@@ -4,22 +4,22 @@
 
 *Short version: how to deliver LLM answers in Rails when requests time out, WebSockets drop and the provider says no.*
 
-I wanted to stop staring at a spinner. The backstory (a local k3d agentic RAG experiment) is in the week-in-review post, so here is just the design and the one failure that shaped it.
+I wanted to stop staring at a spinner. The backstory (a local k3d agentic RAG experiment: k3d runs a small Kubernetes cluster inside Docker, and RAG means the AI looks things up in your documents before answering) is in the week-in-review post, so here is just the design and the one failure that shaped it.
 
 The failure: I started this two weeks before my wedding and didn't touch it for six months. When I came back, the OpenAI balance had run dry and every request returned a `402`. A single request/response had nowhere to put that error, which is why the design below has a saved run, a stream, a poll and a fallback.
 
 ## Why not "just call OpenAI"?
 
-I started there, and it's fine until it isn't. Multi-step answers (summarize context, retrieve docs, generate) outlast most reverse-proxy timeouts. WebSockets drop behind ingress. And as I learned, the primary model can return a `429` before anyone sees a token. A single request/response can't handle all of that, so I needed a run id and a durable status.
+I started there, and it's fine until it isn't. Multi-step answers (summarize context, retrieve docs, generate) outlast most reverse-proxy timeouts (a reverse proxy is the server, like nginx, that sits in front of your app). WebSockets (long-lived two-way browser connections) drop behind ingress (Kubernetes' front door for outside traffic). And the model itself can say no, with a `429` or `402`, before anyone sees a token. A single request/response can't handle all of that, so I needed a run id and a durable status.
 
-- **Timeouts** pile up at nginx, Puma, and the browser.
+- **Timeouts** pile up at nginx, Puma (the Rails web server), and the browser.
 - **No partial progress** means users stare at a spinner through summarize + RAG + answer.
 - **Retries** duplicate work if the client resubmits the same question.
 - **Auth** for a long-lived stream is not the same as auth for a one-shot POST.
 
 ## Step 1: The job record is the source of truth
 
-Everything hangs off `AiAskRun`. Creating a job is a normal JSON API call with JWT and wedding scope:
+Everything hangs off `AiAskRun`. Creating a job is a normal JSON API call with JWT (a signed login token) and wedding scope:
 
 ```ruby
 # backend/app/controllers/api/ask_jobs_controller.rb (excerpt)
@@ -34,7 +34,7 @@ render json: { run_id: run.id, status: run.status }, status: :accepted
 
 `GET …/ask_jobs/:id` returns `{ run_id, status, answer, error, updated_at }`. If every transport fails, this endpoint still has the answer.
 
-Sidekiq runs the work:
+Sidekiq (Rails' background job runner) runs the work:
 
 ```ruby
 # backend/app/jobs/ai_ask_run_job.rb (excerpt)
@@ -47,7 +47,7 @@ Quota errors and surprise exceptions mark the run `failed` with a message, so th
 
 ## Step 2: Keep the stream dumb
 
-The Python service publishes events to Redis, and a small relay process fans them into ActionCable (Rails' built-in WebSocket layer). That way the AI service never has to know what a WebSocket is.
+The Python service publishes events to Redis (a fast in-memory store that can broadcast messages), and a small relay process fans them into ActionCable (Rails' built-in WebSocket layer). That way the AI service never has to know what a WebSocket is.
 
 ```python
 # ai_service/app/progress.py
@@ -77,7 +77,7 @@ Being logged in isn't enough. You have to belong to that wedding.
 
 ## Step 3: Trust the WebSocket, but verify
 
-The React hook `useAskRunCable` listens on Cable and polls every 2 seconds anyway. It times out after 90 seconds, and it gives up after five failed polls:
+The React hook `useAskRunCable` listens on Cable and polls (asks the server for status) every 2 seconds anyway. It times out after 90 seconds, and it gives up after five failed polls:
 
 - `POLL_MS = 2000`
 - `RUN_TIMEOUT_MS = 90_000`
@@ -114,7 +114,7 @@ Browser                Rails API              Sidekiq           AI service
 
 ## Ollama failover and what it cost
 
-`run_with_chat_failover` in `ai_service/app/llm_provider.py` switches to a local Ollama model when OpenAI returns a `402` or `429`. On a MacBook Air M3, `gemma4:26B` was too memory-hungry to be usable, so I dropped to `gemma3:4b`. It works, but answers are weaker, and I still need to control retrieval chunk size more tightly because the small model chokes on large contexts. The failover is the reason the run model records errors instead of hiding them.
+`run_with_chat_failover` in `ai_service/app/llm_provider.py` switches to a local Ollama model (Ollama runs open models on your own machine) when OpenAI returns a `402` or `429`. On a MacBook Air M3, `gemma4:26B` was too memory-hungry to be usable, so I dropped to `gemma3:4b`. It works, but answers are weaker, and I still need to control retrieval chunk size (how much of each document the model reads at once) more tightly because the small model chokes on large contexts.
 
 Two constraints I kept on purpose: the worker only calls a bounded `/runs` API (no shell access for the model), and Cable rejects connections without a JWT.
 
