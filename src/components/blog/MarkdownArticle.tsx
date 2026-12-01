@@ -1,7 +1,8 @@
-import React from 'react';
+import { Children, isValidElement } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Link } from 'react-router-dom';
+import MermaidDiagram from './MermaidDiagram';
 
 interface MarkdownArticleProps {
   markdown: string;
@@ -82,6 +83,11 @@ export default function MarkdownArticle({ markdown, stripTitle = true }: Markdow
           <td className="px-4 py-3 text-secondary-700 dark:text-secondary-200 align-top">{children}</td>
         ),
         code: ({ className, children }) => {
+          const language = /language-(\w+)/.exec(className ?? '')?.[1];
+          if (language === 'mermaid') {
+            return <MermaidDiagram chart={String(children).replace(/\n$/, '')} />;
+          }
+
           const isBlock = Boolean(className);
           if (isBlock) {
             return <code className={`${className ?? ''} font-mono text-sm`}>{children}</code>;
@@ -92,11 +98,18 @@ export default function MarkdownArticle({ markdown, stripTitle = true }: Markdow
             </code>
           );
         },
-        pre: ({ children }) => (
-          <pre className="text-sm leading-relaxed font-mono text-primary-100 bg-secondary-900 dark:bg-secondary-950 p-4 rounded-xl overflow-x-auto my-6">
-            {children}
-          </pre>
-        ),
+        pre: ({ children }) => {
+          const childList = Children.toArray(children);
+          if (childList.length === 1 && isValidElement(childList[0]) && childList[0].type === MermaidDiagram) {
+            return <>{childList[0]}</>;
+          }
+
+          return (
+            <pre className="text-sm leading-relaxed font-mono text-primary-100 bg-secondary-900 dark:bg-secondary-950 p-4 rounded-xl overflow-x-auto my-6">
+              {children}
+            </pre>
+          );
+        },
         strong: ({ children }) => (
           <strong className="font-semibold text-secondary-900 dark:text-white">{children}</strong>
         ),
