@@ -9,6 +9,17 @@ interface MarkdownArticleProps {
   stripTitle?: boolean;
 }
 
+function isAllowedMarkdownLink(href: string | undefined): boolean {
+  if (!href) return false;
+
+  try {
+    const url = new URL(href);
+    return url.protocol === 'http:' || url.protocol === 'https:' || url.protocol === 'mailto:';
+  } catch {
+    return false;
+  }
+}
+
 export default function MarkdownArticle({ markdown, stripTitle = true }: MarkdownArticleProps) {
   let body = markdown;
   if (stripTitle) {
@@ -61,6 +72,9 @@ export default function MarkdownArticle({ markdown, stripTitle = true }: Markdow
                 {children}
               </Link>
             );
+          }
+          if (!isAllowedMarkdownLink(href)) {
+            return <>{children}</>;
           }
           return (
             <a href={href} className={className} target="_blank" rel="noopener noreferrer">
