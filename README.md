@@ -151,6 +151,12 @@ This project uses GitHub Actions for continuous integration and deployment:
 1. Pull Request workflow (`pull_request.yml`) verifies that the code builds correctly when PRs are created.
 2. Deployment workflow (`deploy.yml`) automatically deploys the site to GitHub Pages when changes are merged to main.
 
+### Dependency Security
+
+Dependabot checks npm packages and GitHub Actions weekly. Pull requests must pass `npm audit --audit-level=high`, so high and critical advisories fail CI.
+
+If an advisory appears to be a false positive or does not affect this project, document it in the pull request with the advisory ID and the reason it is not actionable. Link or open a tracking issue for the exception, and prefer updating or removing the affected dependency. Do not disable the audit or change its threshold without a repository-level review; any temporary exception must be limited, documented, and removed when the dependency or advisory changes.
+
 ## Branch Protection Rules
 
 - New branches must be created from the latest 'main' branch
