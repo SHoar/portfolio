@@ -13,19 +13,19 @@ export interface BlogPost {
 export const blogPosts: BlogPost[] = [
   {
     slug: 'week-in-review-2026-11-24',
-    title: 'Week in review: what I merged (24 Nov–1 Dec 2026)',
+    title: 'Week in review: I built a wedding app six months after my wedding',
     summary:
-      'Wedding-AI’s agentic upgrade, RVNUG Dependabot policy, and a supply-chain CVE fix—one week of merges across side work and community maintenance.',
-    publishedAt: '2026-12-01',
+      'An agentic RAG experiment on k3d, a near-autonomous RVNUG.org, and one tidy CVE fix.',
+    publishedAt: '2026-11-30',
     tags: ['merges', 'wedding-ai', 'rvnug', 'supply-chain'],
     content: weekInReview,
   },
   {
     slug: 'three-tier-streaming-stack-rails-llm-jobs',
-    title: 'Building a three-tier streaming stack for long-running LLM jobs in Rails',
+    title: 'Why my wedding app has three ways to deliver one answer',
     summary:
-      'Persisted jobs, ActionCable, poll shadow paths, SSE, and sync fallbacks—how Wedding-AI #33 streams agent answers without fragile request/response coupling.',
-    publishedAt: '2026-12-01',
+      'Persisted runs, ActionCable, polling, SSE, and a sync fallback: how Wedding-AI #33 streams agent answers without fragile request/response coupling.',
+    publishedAt: '2026-11-30',
     tags: ['rails', 'llm', 'actioncable', 'wedding-ai'],
     content: threeTierStreaming,
   },
